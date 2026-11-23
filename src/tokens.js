@@ -6,6 +6,7 @@ const CUR = '(?:SAR|AED|EGP)';
 
 // Order matters: earlier kinds claim their span first, later kinds skip overlaps.
 const PATTERNS = [
+  ['placeholder', /\{\{[^{}]*\}\}/g], // template slots are not content; claimed first, then dropped
   ['url', /(?:https?:\/\/|www\.)[A-Za-z0-9\-._~:/?#[\]@!$&()*+,;=%]+/g],
   ['email', /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g],
   ['price', new RegExp(`${CUR}\\s?${D}${DN}*|${D}${DN}*\\s?${CUR}`, 'g')],
@@ -34,7 +35,7 @@ export function extractTokens(text) {
       taken.push({ kind, value, start, end });
     }
   }
-  return taken.sort((a, b) => a.start - b.start);
+  return taken.filter((t) => t.kind !== 'placeholder').sort((a, b) => a.start - b.start);
 }
 
 // Normalized form used to compare tokens across the HTML and plain-text parts.
