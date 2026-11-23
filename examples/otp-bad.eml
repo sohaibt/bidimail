@@ -1,0 +1,23 @@
+From: Shop <no-reply@example.com>
+To: user@example.com
+Subject: رمز التحقق الخاص بك
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+رمز التحقق الخاص بك هو 482917
+
+--b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html lang="ar"><body>
+<table dir="rtl" width="100%"><tr><td style="text-align:left">
+<p>رمز التحقق الخاص بك هو 482917</p>
+<p>أو افتح الرابط: https://example.com/verify</p>
+</td></tr></table>
+</body></html>
+--b1--

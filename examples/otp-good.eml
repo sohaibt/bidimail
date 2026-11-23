@@ -1,0 +1,24 @@
+From: Shop <no-reply@example.com>
+To: user@example.com
+Subject: =?UTF-8?B?2LHZhdiyINin2YTYqtit2YLZgiDYp9mE2K7Yp9i1INio2YM=?=
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+رمز التحقق الخاص بك هو ‎482917‎
+أو افتح الرابط: ‎https://example.com/verify‎
+
+--b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html dir="rtl" lang="ar"><body>
+<table dir="rtl" width="100%"><tr><td style="text-align:right">
+<p>رمز التحقق الخاص بك هو <bdi>482917</bdi></p>
+<p>أو افتح الرابط: <a href="https://example.com/verify" dir="ltr">https://example.com/verify</a></p>
+</td></tr></table>
+</body></html>
+--b1--
