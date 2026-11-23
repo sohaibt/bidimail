@@ -1,0 +1,35 @@
+name: bidimail
+description: Catch broken Arabic and mixed-direction (bidi) text in email HTML and .eml files
+branding:
+  icon: mail
+  color: green
+inputs:
+  files:
+    description: Space-separated files or globs to check (bidimail expands the globs)
+    required: true
+  fixtures:
+    description: Set to true to swap template placeholders for realistic Arabic values before checking
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Install bidimail
+      shell: bash
+      env:
+        BIDIMAIL_HOME: ${{ github.action_path }}
+      run: npm ci --omit=dev --no-audit --no-fund --prefix "$BIDIMAIL_HOME"
+    - name: Run bidimail
+      shell: bash
+      env:
+        BIDIMAIL_HOME: ${{ github.action_path }}
+        BIDIMAIL_FILES: ${{ inputs.files }}
+        BIDIMAIL_FIXTURES: ${{ inputs.fixtures }}
+      run: |
+        set -f
+        args=(check $BIDIMAIL_FILES --format github)
+        if [ "$BIDIMAIL_FIXTURES" = "true" ]; then args+=(--fixtures); fi
+        node "$BIDIMAIL_HOME/bin/bidimail.js" "${args[@]}"
