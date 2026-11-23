@@ -1,0 +1,19 @@
+{
+  "name": "bidimail",
+  "version": "0.1.0",
+  "description": "Lint Arabic and mixed-direction (bidi) text in transactional email HTML and .eml files, locally or in CI.",
+  "type": "module",
+  "bin": { "bidimail": "bin/bidimail.js" },
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "files": ["bin", "src", "examples", "action.yml"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22" },
+  "keywords": ["rtl", "arabic", "email", "bidi", "email-templates", "linter", "github-action"],
+  "author": "Sohaib Thiab",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/sohaibt/bidimail.git" },
+  "homepage": "https://github.com/sohaibt/bidimail#readme",
+  "bugs": { "url": "https://github.com/sohaibt/bidimail/issues" },
+  "dependencies": { "htmlparser2": "^10.1.0" }
+}
