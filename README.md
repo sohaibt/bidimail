@@ -7,10 +7,10 @@ Arabic email mixes in OTPs, order IDs, prices, URLs and Latin product names. Wit
 ## Install
 
 ```sh
-npm install bidimail
+npm install github:sohaibt/bidimail
 ```
 
-Or run it without installing: `npx bidimail check emails/*.html`. Needs Node 22 or newer.
+Or run it without installing: `npx github:sohaibt/bidimail check emails/*.html`. Not on npm yet. Needs Node 22 or newer.
 
 ## Usage
 
