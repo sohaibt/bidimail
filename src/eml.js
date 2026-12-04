@@ -131,13 +131,20 @@ function tokenSet(text) {
 function htmlTokens(html) {
   const chunks = [];
   let skip = 0;
+  let inText = false; // htmlparser2 reports entities as separate text events; keep "a&amp;b" one chunk
   const p = new Parser({
     onopentag(tag, a) {
+      inText = false;
       if (SKIP.test(tag)) skip++;
       if (a.href && /^https?:/i.test(a.href)) chunks.push(a.href);
     },
-    ontext(t) { if (!skip) chunks.push(t); },
-    onclosetag(tag) { if (SKIP.test(tag)) skip--; },
+    ontext(t) {
+      if (skip) return;
+      if (inText) chunks[chunks.length - 1] += t;
+      else chunks.push(t);
+      inText = true;
+    },
+    onclosetag(tag) { inText = false; if (SKIP.test(tag)) skip--; },
   }, { decodeEntities: true });
   p.write(html);
   p.end();

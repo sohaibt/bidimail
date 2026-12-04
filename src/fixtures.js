@@ -39,17 +39,17 @@ export const PROFILES = [
 // First matching keyword wins; checked against the lowercased placeholder name.
 const KEYS = [
   ['url', /url|link|href/],
-  ['otp', /otp|code|pin|token/],
-  ['order', /order|invoice|ref|tracking/],
+  ['otp', /otp|code|(?<![a-z])pin|token/],
+  ['order', /order|invoice|(?<![a-z])ref|tracking/],
   ['price', /price|amount|total|cost|balance/],
-  ['phone', /phone|mobile|tel|whatsapp/],
+  ['phone', /phone|mobile|(?<![a-z])tel|whatsapp/],
   ['email', /email|mail/],
   ['product', /product|plan|item|sku/],
   ['name', /name|first|last|customer|user/],
 ];
 
 export function valueFor(key, profile) {
-  const k = key.toLowerCase();
+  const k = key.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(); // bookingRef -> booking_ref
   const hit = KEYS.find(([, re]) => re.test(k));
   return hit ? profile[hit[0]] : 'قيمة تجريبية';
 }

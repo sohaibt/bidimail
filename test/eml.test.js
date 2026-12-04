@@ -77,3 +77,9 @@ test('HTML rules run on the HTML part with file line numbers', () => {
   const fb = checkEml(eml({ html, htmlEnc: 'base64' }));
   assert.equal(fb[0].line, 16);
 });
+
+test('parity sees through entities that split text (&nbsp;, &amp;)', () => {
+  const html = '<html dir="rtl" lang="ar"><body><p>المجموع <bdi>SAR&nbsp;100</bdi> <bdi>https://example.com/o?a=1&amp;b=2</bdi></p></body></html>';
+  const f = checkEml(eml({ text: 'المجموع SAR 100 https://example.com/o?a=1&b=2', html }));
+  assert.deepEqual(f.filter((x) => x.rule === 'text-html-parity'), []);
+});

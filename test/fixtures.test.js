@@ -30,3 +30,11 @@ test('fixtures expose template bugs the raw template hides', () => {
   assert.deepEqual(checkHtml(tpl), []);
   assert.deepEqual(checkHtml(applyFixtures(tpl, msa)).map((f) => f.rule), ['unisolated-token']);
 });
+
+test('short keywords match only at a word start', () => {
+  const p = PROFILES[0];
+  assert.equal(valueFor('shipping_address', p), 'قيمة تجريبية');
+  assert.equal(valueFor('pin', p), p.otp);
+  assert.equal(valueFor('bookingRef', p), p.order);
+  assert.equal(valueFor('hotel', p), 'قيمة تجريبية');
+});

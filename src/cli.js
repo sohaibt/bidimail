@@ -1,7 +1,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { checkHtml } from './html.js';
-import { checkEml } from './eml.js';
+import { checkEml, parseEml } from './eml.js';
 import { PROFILES, applyFixtures } from './fixtures.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -28,11 +28,13 @@ export function checkFile(file, { cwd = process.cwd(), fixtures = false } = {}) 
   if (!fixtures) return check(raw).map((f) => ({ file, ...f }));
   const seen = new Set();
   const out = [];
+  const subject8bit = eml && /[^\x00-\x7F]/.test(parseEml(Buffer.from(raw, 'latin1')).rawSubject);
   for (const profile of PROFILES) {
     const subst = eml
       ? applyFixtures(raw, Object.fromEntries(Object.entries(profile).map(([k, v]) => [k, Buffer.from(v, 'utf8').toString('latin1')])))
       : applyFixtures(raw, profile);
     for (const f of check(subst)) {
+      if (f.rule === 'subject-not-encoded' && !subject8bit) continue;
       const key = `${f.line}|${f.rule}|${f.kind || ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -42,10 +44,12 @@ export function checkFile(file, { cwd = process.cwd(), fixtures = false } = {}) 
   return out;
 }
 
+const EMAIL = /\.(html?|eml)$/i;
+
 function expand(args, cwd) {
   const files = [];
   for (const a of args) {
-    if (/[*?[{]/.test(a)) files.push(...globSync(a, { cwd }).sort());
+    if (/[*?[{]/.test(a)) files.push(...globSync(a, { cwd }).filter((f) => EMAIL.test(f)).sort());
     else files.push(a);
   }
   return [...new Set(files)];
@@ -94,7 +98,7 @@ export function run(argv, { cwd = process.cwd() } = {}) {
   if (!files.length) return fail(args.length ? `no files match: ${args.join(' ')}` : 'no files given');
   for (const f of files) {
     if (!existsSync(path.resolve(cwd, f))) return fail(`file not found: ${f}`);
-    if (!/\.(html?|eml)$/i.test(f)) return fail(`unsupported file type (want .html, .htm or .eml): ${f}`);
+    if (!EMAIL.test(f)) return fail(`unsupported file type (want .html, .htm or .eml): ${f}`);
   }
   const findings = files.flatMap((f) => checkFile(f, { cwd, fixtures }).sort((a, b) => a.line - b.line));
   return { code: findings.some((f) => f.severity === 'error') ? 1 : 0, out: format(findings, files.length, fmt) };

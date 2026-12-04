@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { run } from '../src/cli.js';
 
 const cwd = fileURLToPath(new URL('..', import.meta.url));
@@ -59,4 +62,19 @@ test('bin script runs and sets the exit code', () => {
   assert.match(execFileSync(process.execPath, [bin, '--version'], { encoding: 'utf8' }), /^\d+\.\d+\.\d+/);
   assert.throws(() => execFileSync(process.execPath, [bin, 'check', 'examples/otp-bad.eml'], { cwd, stdio: 'pipe' }),
     (e) => e.status === 1);
+});
+
+test('a glob skips non-email files; a named one is still an error', () => {
+  const r = go('check', '{README.md,examples/*.eml}', '--json');
+  assert.equal(JSON.parse(r.out).files, 2);
+  assert.equal(go('check', 'README.md').code, 2);
+});
+
+test('--fixtures does not report the 8-bit subject it created itself', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'bidimail-'));
+  const src = readFileSync(path.join(cwd, 'examples/otp-good.eml'), 'latin1')
+    .replace(/^Subject: .*$/m, 'Subject: Order {{order_id}}');
+  writeFileSync(path.join(dir, 't.eml'), src, 'latin1');
+  const j = JSON.parse(run(['check', 't.eml', '--fixtures', '--json'], { cwd: dir }).out);
+  assert.deepEqual(j.findings.filter((f) => f.rule === 'subject-not-encoded'), []);
 });
