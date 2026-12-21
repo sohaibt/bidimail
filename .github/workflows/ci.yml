@@ -25,7 +25,11 @@ jobs:
       - name: CLI smoke check
         run: |
           node bin/bidimail.js check examples/otp-good.eml
-          if node bin/bidimail.js check examples/otp-bad.eml; then
-            echo "expected otp-bad.eml to exit 1"
+          set +e
+          node bin/bidimail.js check examples/otp-bad.eml
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "expected otp-bad.eml to exit 1, got $status"
             exit 1
           fi

@@ -22,7 +22,7 @@ runs:
       shell: bash
       env:
         BIDIMAIL_HOME: ${{ github.action_path }}
-      run: npm ci --omit=dev --no-audit --no-fund --prefix "$BIDIMAIL_HOME"
+      run: cd "$BIDIMAIL_HOME" && npm ci --omit=dev --no-audit --no-fund
     - name: Run bidimail
       shell: bash
       env:
