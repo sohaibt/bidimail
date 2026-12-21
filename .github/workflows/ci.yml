@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: CLI smoke check
+        run: |
+          node bin/bidimail.js check examples/otp-good.eml
+          set +e
+          node bin/bidimail.js check examples/otp-bad.eml
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ]; then
+            echo "expected otp-bad.eml to exit 1, got $status"
+            exit 1
+          fi

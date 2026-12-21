@@ -37,7 +37,7 @@ Templates from React Email, MJML or Maizzle have to be compiled to HTML first. T
 ### GitHub Action
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: sohaibt/bidimail@main
   with:
     files: emails/**/*.html emails/**/*.eml
