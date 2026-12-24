@@ -22,6 +22,8 @@ test('fixHtml adds dir=rtl on html, else body, else table', () => {
   assert.match(fixHtml('<html><body><p>مرحبا</p></body></html>').html, /<html dir="rtl">/);
   assert.match(fixHtml('<body><p>مرحبا</p></body>').html, /<body dir="rtl">/);
   assert.match(fixHtml('<table><tr><td>مرحبا</td></tr></table>').html, /<table dir="rtl">/);
+  const commented = fixHtml('<!-- <html> --><body><p>مرحبا</p></body>');
+  assert.match(commented.html, /^<!-- <html> --><body dir="rtl">/);
 });
 
 test('fixHtml does not rewrite entities or already isolated tokens', () => {

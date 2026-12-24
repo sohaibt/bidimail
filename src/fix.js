@@ -105,19 +105,32 @@ function applyReplacements(html, replacements) {
   return { html: out, count: unique.length };
 }
 
-function findOpenTag(html, tag) {
-  const re = new RegExp(`<${tag}(\\s[^>]*)?>`, 'i');
-  const match = re.exec(html);
-  if (!match) return null;
-  return { index: match.index, text: match[0] };
+function findOpenTags(html) {
+  const first = {};
+  let parser;
+  parser = new Parser({
+    onopentag(tag, attribs) {
+      if ((tag === 'html' || tag === 'body' || tag === 'table') && !first[tag]) {
+        first[tag] = {
+          start: parser.startIndex,
+          end: parser.endIndex + 1,
+          hasDir: attribs.dir !== undefined,
+        };
+      }
+    },
+  });
+  parser.write(html);
+  parser.end();
+  return first;
 }
 
 function insertDir(html) {
+  const found = findOpenTags(html);
   for (const tag of ['html', 'body', 'table']) {
-    const found = findOpenTag(html, tag);
-    if (!found) continue;
-    if (/\sdir\s*=/i.test(found.text)) return { html, changed: false };
-    const insertAt = found.index + 1 + tag.length;
+    const target = found[tag];
+    if (!target) continue;
+    if (target.hasDir) return { html, changed: false };
+    const insertAt = target.start + 1 + tag.length;
     return {
       html: `${html.slice(0, insertAt)} dir="rtl"${html.slice(insertAt)}`,
       changed: true,
