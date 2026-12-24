@@ -15,7 +15,7 @@ Or run it without installing: `npx github:sohaibt/bidimail check emails/*.html`.
 ## Usage
 
 ```sh
-bidimail check <files or globs...> [--json | --format text|json|github] [--fixtures]
+bidimail check <files or globs...> [--json | --format text|json|github] [--fixtures] [--config path] [--fix]
 ```
 
 ```text
@@ -31,6 +31,8 @@ examples/otp-bad.eml:19  error    unisolated-token      Unisolated otp "482917" 
 - `--json` prints `files`, `errors`, `warnings` and a `findings` list (`file`, `line`, `severity`, `rule`, `message`).
 - `--format github` prints workflow annotations, so findings show up inline on the PR.
 - `--fixtures` checks each template three times, once per value set (MSA, Gulf and Egyptian), with each `{{placeholder}}` replaced by a realistic value. The sets cover Arabic names, Arabic-Indic and Western digits, SAR/AED/EGP prices, OTPs, order IDs, phones and URLs. A template that looks clean while it still has `{{order_id}}` in it can break once a real `ORD-2026-0042` goes in. The value is picked from the placeholder's name: `otp`/`code`, `order`/`invoice`, `total`/`amount`, `phone`, `url`/`link`, `email`, `product`/`plan`, `name`.
+- `.bidimailrc.json` in the current folder, or `--config path`, can set a rule to `off`, `warn`/`warning`, or `error`. Invalid config exits `2`.
+- `--fix` rewrites `.html`/`.htm` files only: it wraps unisolated tokens in `<bdi>` and adds `dir="rtl"` on `html`, `body`, or the root table. It never edits `.eml` files, and it cannot be combined with `--fixtures`.
 
 Templates from React Email, MJML or Maizzle have to be compiled to HTML first. Then pass the HTML files to bidimail.
 
@@ -47,8 +49,9 @@ Templates from React Email, MJML or Maizzle have to be compiled to HTML first. T
 ### Library
 
 ```js
-import { checkHtml, checkEml } from 'bidimail';
-const findings = checkHtml(html); // [{ line, severity, rule, message }]
+import { checkHtml, checkEml, fixHtml, loadConfig, applyConfig } from 'bidimail';
+const findings = applyConfig(checkHtml(html), loadConfig()); // [{ line, severity, rule, message }]
+const fixed = fixHtml(html); // { html, changed, fixes }
 ```
 
 ## Rules
